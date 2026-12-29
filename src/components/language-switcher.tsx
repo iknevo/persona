@@ -2,17 +2,16 @@
 
 import { Globe } from "pixelarticons/react";
 import { useI18n } from "@/i18n/client";
-import { isLocale, LOCALE_COOKIE, localePath, locales, splitLocale } from "@/i18n/config";
+import { LOCALE_COOKIE, localePath, locales, splitLocale, type Locale } from "@/i18n/config";
 import { hardNavigate } from "@/lib/navigation";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "./ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
-/** A native select, invisible over the icon, so it works with keyboards and phone pickers. */
+/** Shows the current language, or only the globe on phones. */
 export function LanguageSwitcher() {
   const { locale, t } = useI18n();
 
-  function change(next: string) {
-    if (!isLocale(next)) return;
+  function change(next: Locale | null) {
+    if (!next || next === locale) return;
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
     // A full load, because the language and direction of the whole document change.
     const { pathname, search } = window.location;
@@ -20,25 +19,26 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <div
-      className={cn(
-        buttonVariants({ variant: "outline", size: "icon" }),
-        "relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
-      )}
-    >
-      <Globe aria-hidden />
-      <select
+    <Select value={locale} onValueChange={change} modal={false}>
+      <SelectTrigger
         aria-label={t.ui.header.language}
-        value={locale}
-        onChange={(event) => change(event.target.value)}
-        className="absolute inset-0 cursor-pointer bg-popover font-sans text-base text-popover-foreground opacity-0"
+        className="max-sm:size-10 max-sm:justify-center max-sm:px-0 max-sm:*:data-[slot=select-icon]:hidden"
       >
-        {Object.entries(locales).map(([id, { name, tag }]) => (
-          <option key={id} value={id} lang={tag}>
-            {name}
-          </option>
+        <Globe aria-hidden />
+        <SelectValue className="max-sm:hidden">{locales[locale].name}</SelectValue>
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false} sideOffset={8}>
+        {(Object.keys(locales) as Locale[]).map((id) => (
+          <SelectItem
+            key={id}
+            value={id}
+            lang={locales[id].tag}
+            className={locales[id].dir === "rtl" ? "font-(family-name:--font-plex-arabic)" : undefined}
+          >
+            {locales[id].name}
+          </SelectItem>
         ))}
-      </select>
-    </div>
+      </SelectContent>
+    </Select>
   );
 }
