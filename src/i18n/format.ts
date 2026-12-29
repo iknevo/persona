@@ -25,7 +25,10 @@ export function formatPercent(locale: Locale, value: number): string {
 
 export function formatDate(locale: Locale, date: Date | number, timeZone: string): string {
   const { tag, dateStyle } = formats[locale];
-  return new Intl.DateTimeFormat(tag, { dateStyle, timeZone }).format(date);
+  const text = new Intl.DateTimeFormat(tag, { dateStyle, timeZone }).format(date);
+  // Some browsers and runtimes put an Arabic comma before the year and others do not. Dropping it
+  // keeps the date the same everywhere, including between the server and the browser.
+  return text.replace("،", "");
 }
 
 /** A side's name. Arabic adds its letter, since "ENTJ" does not explain itself there. */
