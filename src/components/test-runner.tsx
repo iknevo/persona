@@ -41,7 +41,7 @@ function parseDraft(raw: string | null | undefined): Answers {
 export function TestRunner({ userId, items }: { userId: string; items: TestItem[] }) {
   const { locale, t, rtl, href } = useI18n();
   const text = t.ui.test;
-  const draftKey = `fourfold:draft:${TEST_VERSION}:${userId}`;
+  const draftKey = `persona:draft:${TEST_VERSION}:${userId}`;
   const raw = useLocal(draftKey);
   const answers = useMemo(() => parseDraft(raw), [raw]);
   // Null until the player moves, which means "the first unanswered question".

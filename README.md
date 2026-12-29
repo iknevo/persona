@@ -1,4 +1,4 @@
-# Fourfold
+# Persona
 
 An 8-bit personality test. Take 52 questions, meet one of 16 characters, and watch how your
 results change over time.

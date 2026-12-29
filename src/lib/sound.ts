@@ -1,6 +1,6 @@
 import { readLocal } from "./local-store";
 
-export const SOUND_KEY = "fourfold:sound";
+export const SOUND_KEY = "persona:sound";
 
 const sounds = {
   select: [660],
