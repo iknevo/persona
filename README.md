@@ -29,6 +29,8 @@ The app checks `.env` when it starts and names anything missing.
 
 ## Accounts and data
 
+- Signing up with an email address requires opening a link sent to it (`src/server/email.ts`, through
+  Gmail). Google and GitHub accounts skip this.
 - A deleted account can be restored for 30 days (`RESTORE_DAYS` in `src/lib/account.ts`).
   `src/server/cleanup.ts` then erases it. It runs when the server starts and every hour.
 - `eraseAccount` in `src/server/account.ts` removes everything a user has. If you store something

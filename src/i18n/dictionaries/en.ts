@@ -3,7 +3,10 @@ import type { Pole } from "@/lib/test/questions";
 /** Each question's text, with the answers keyed by the side they count toward. */
 export type QuestionText = { prompt: string } & Partial<Record<Pole, string>>;
 
+type Email = { subject: string; body: string; action: string; note: string };
+
 type Content = {
+  emails: Record<"verify" | "existing", Email>;
   traits: Record<Pole, { name: string; description: string }>;
   characters: Record<string, { name: string; blurb: string }>;
   questions: Record<string, QuestionText>;
@@ -61,12 +64,19 @@ const ui = {
     errorGeneric: "That didn't work. Check your connection and try again.",
     errorProvider: "We couldn't sign you in with that account. Try again or use another method.",
     errorCredentials: "Invalid email or password",
-    errorExists: "User already exists. Use another email.",
     errorEmail: "Invalid email",
     errorShort: "Password too short",
     errorLong: "Password too long",
     errorRate: "Too many requests. Please try again later.",
     erasedNotice: "Your account and everything in it are permanently erased.",
+    verifyHeading: "Check your email",
+    verifyWindow: "new.mail",
+    verifyBody: "We sent a link to {email}. Open it within an hour to confirm your address.",
+    verifySpam: "Can't find it? Look in your spam folder.",
+    verifyResend: "Send it again",
+    verifyResent: "Sent. Check your inbox.",
+    verifyBack: "Use another email",
+    errorLink: "That link no longer works. Sign in and we'll send you a new one.",
   },
   test: {
     title: "Take the test",
@@ -142,6 +152,20 @@ export type Dictionary = Content & { ui: typeof ui };
 
 export const en: Dictionary = {
   ui,
+  emails: {
+    verify: {
+      subject: "Confirm your email for {site}",
+      body: "Confirm your email address to start using your {site} account.",
+      action: "Confirm my email",
+      note: "This link works for one hour. If you didn't create an account, ignore this email.",
+    },
+    existing: {
+      subject: "You already have a {site} account",
+      body: "Someone tried to create a {site} account with this email address, but it already has one. If it was you, sign in instead.",
+      action: "Sign in",
+      note: "If it wasn't you, ignore this email. Nothing has changed in your account.",
+    },
+  },
   traits: {
     E: {
       name: "Extraverted",

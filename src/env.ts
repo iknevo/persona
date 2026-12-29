@@ -13,6 +13,8 @@ export const env = createEnv({
     GOOGLE_CLIENT_SECRET: z.string().min(1),
     GITHUB_CLIENT_ID: z.string().min(1),
     GITHUB_CLIENT_SECRET: z.string().min(1),
+    GMAIL_USER: z.email(),
+    GMAIL_APP_PASSWORD: z.string().min(1),
   },
   experimental__runtimeEnv: {},
   // `KEY=` in .env counts as missing, not as an empty value.

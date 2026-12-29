@@ -13,6 +13,7 @@ import { PixelWindow } from "./pixel/window";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+import { VerifyEmail } from "./verify-email";
 
 type AuthError = { code?: string; status?: number };
 
@@ -21,9 +22,6 @@ function errorMessage(error: AuthError, auth: Dictionary["ui"]["auth"]): string 
   switch (error.code) {
     case "INVALID_EMAIL_OR_PASSWORD":
       return auth.errorCredentials;
-    case "USER_ALREADY_EXISTS":
-    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-      return auth.errorExists;
     case "INVALID_EMAIL":
       return auth.errorEmail;
     case "PASSWORD_TOO_SHORT":
@@ -38,12 +36,12 @@ function errorMessage(error: AuthError, auth: Dictionary["ui"]["auth"]): string 
 export function AuthForm({
   mode,
   returnTo,
-  providerFailed,
+  failed,
   notice,
 }: {
   mode: "sign-in" | "sign-up";
   returnTo: string;
-  providerFailed: boolean;
+  failed?: "provider" | "link";
   notice?: "deleted" | "erased";
 }) {
   const { locale, t, href } = useI18n();
@@ -51,18 +49,25 @@ export function AuthForm({
   const isSignUp = mode === "sign-up";
   const query = `?next=${encodeURIComponent(returnTo)}`;
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(providerFailed ? auth.errorProvider : "");
+  const [error, setError] = useState(
+    failed === "link" ? auth.errorLink : failed === "provider" ? auth.errorProvider : "",
+  );
+  // The address waiting to be confirmed, if any.
+  const [unverified, setUnverified] = useState<string | null>(null);
+  // Where the link in the email leads: this page sends people on once they are signed in, and shows
+  // the error if the link did not work.
+  const verifiedURL = `${href("/sign-in")}${query}`;
 
   /** Runs one sign-in request, and shows its error if it fails. */
   async function attempt(request: () => Promise<{ error: AuthError | null }>) {
     setPending(true);
     setError("");
-    const result = await request().catch(() => ({ error: {} }));
-    if (result.error) {
-      setError(errorMessage(result.error, auth));
+    const { error } = await request().catch(() => ({ error: {} as AuthError }));
+    if (error) {
       setPending(false);
+      if (error.code !== "EMAIL_NOT_VERIFIED") setError(errorMessage(error, auth));
     }
-    return !result.error;
+    return error;
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -70,12 +75,22 @@ export function AuthForm({
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email"));
     const password = String(form.get("password"));
-    const ok = await attempt(() =>
+    const failure = await attempt(() =>
       isSignUp
-        ? authClient.signUp.email({ name: String(form.get("name")).trim(), email, password })
-        : authClient.signIn.email({ email, password }),
+        ? authClient.signUp.email({
+            name: String(form.get("name")).trim(),
+            email,
+            password,
+            callbackURL: verifiedURL,
+          })
+        : authClient.signIn.email({ email, password, callbackURL: verifiedURL }),
     );
-    if (ok) hardNavigate(returnTo);
+    if (failure?.code === "EMAIL_NOT_VERIFIED" || (isSignUp && !failure)) {
+      setPending(false);
+      setUnverified(email);
+    } else if (!failure) {
+      hardNavigate(returnTo);
+    }
   }
 
   const withProvider = (provider: "google" | "github") =>
@@ -86,6 +101,16 @@ export function AuthForm({
         errorCallbackURL: `${href(`/${mode}`)}${query}`,
       }),
     );
+
+  if (unverified) {
+    return (
+      <VerifyEmail
+        email={unverified}
+        callbackURL={verifiedURL}
+        onBack={() => setUnverified(null)}
+      />
+    );
+  }
 
   return (
     <div className="m-auto w-full max-w-sm space-y-6">
