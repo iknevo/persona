@@ -10,7 +10,7 @@ type Props = {
 };
 
 export async function AuthPage({ mode, searchParams }: Props) {
-  const { next, error, deleted } = await searchParams;
+  const { next, error, deleted, erased } = await searchParams;
   const { href } = await getI18n();
   const returnTo = safeReturnPath(next, href("/dashboard"));
   if (await getCurrentUser()) redirect(returnTo);
@@ -20,7 +20,7 @@ export async function AuthPage({ mode, searchParams }: Props) {
       mode={mode}
       returnTo={returnTo}
       providerFailed={error !== undefined}
-      justDeleted={deleted !== undefined}
+      notice={erased !== undefined ? "erased" : deleted !== undefined ? "deleted" : undefined}
     />
   );
 }

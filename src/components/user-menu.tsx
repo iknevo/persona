@@ -18,6 +18,7 @@ import {
 } from "./ui/dropdown-menu";
 
 type Props = {
+  userId: string;
   name: string;
   email: string;
   /** A deleted account can only be restored or signed out of. */
@@ -26,7 +27,7 @@ type Props = {
 };
 
 /** The avatar is the player's latest character, or their initial before the first test. */
-export function UserMenu({ name, email, deleted, latest }: Props) {
+export function UserMenu({ userId, name, email, deleted, latest }: Props) {
   const { t, href } = useI18n();
   const { header, restore, account } = t.ui;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -89,7 +90,7 @@ export function UserMenu({ name, email, deleted, latest }: Props) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <DeleteAccountDialog open={confirmingDelete} onOpenChange={setConfirmingDelete} />
+      <DeleteAccountDialog userId={userId} open={confirmingDelete} onOpenChange={setConfirmingDelete} />
     </>
   );
 }

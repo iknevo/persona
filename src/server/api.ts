@@ -1,12 +1,12 @@
 import "server-only";
 import { zValidator } from "@hono/zod-validator";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { answersSchema } from "@/lib/test/scoring";
 import * as z from "zod";
-import { restoreAccount, softDeleteAccount } from "./account";
+import { eraseAccount, restoreAccount, softDeleteAccount } from "./account";
 import { saveAttempt } from "./attempts";
 import { auth } from "./auth";
 
@@ -33,19 +33,30 @@ api.post(
 
 api.use("/account/*", csrf());
 
-api.post("/account/delete", async (c) => {
-  const { headers } = c.req.raw;
-  const session = await auth.api.getSession({ headers });
-  if (!session) return c.json({ error: "Sign in first." }, 401);
-
-  if (!session.user.deletedAt) await softDeleteAccount(session.user.id);
-
-  // The session is gone from the database; this also clears its cookie from the browser.
-  const signedOut = await auth.api.signOut({ headers, asResponse: true });
+/** The account's sessions are gone from the database; this clears the cookie from the browser. */
+async function clearSessionCookie(c: Context) {
+  const signedOut = await auth.api.signOut({ headers: c.req.raw.headers, asResponse: true });
   for (const cookie of signedOut.headers.getSetCookie()) {
     c.header("Set-Cookie", cookie, { append: true });
   }
+}
+
+api.post("/account/delete", async (c) => {
+  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  if (!session) return c.json({ error: "Sign in first." }, 401);
+
+  if (!session.user.deletedAt) await softDeleteAccount(session.user.id);
+  await clearSessionCookie(c);
   return c.json({ deleted: true });
+});
+
+api.post("/account/erase", async (c) => {
+  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  if (!session) return c.json({ error: "Sign in first." }, 401);
+
+  await eraseAccount(session.user.id);
+  await clearSessionCookie(c);
+  return c.json({ erased: true });
 });
 
 api.post("/account/restore", async (c) => {

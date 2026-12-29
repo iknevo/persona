@@ -8,7 +8,8 @@ import { useLocal, writeLocal } from "@/lib/local-store";
 import { hardNavigate } from "@/lib/navigation";
 import { playSound } from "@/lib/sound";
 import { characters } from "@/lib/test/characters";
-import { questions, TEST_VERSION } from "@/lib/test/questions";
+import { draftKey } from "@/lib/test/draft";
+import { questions } from "@/lib/test/questions";
 import type { Answers, Choice } from "@/lib/test/scoring";
 import { Sprite } from "./pixel/sprite";
 import { PixelWindow } from "./pixel/window";
@@ -41,8 +42,8 @@ function parseDraft(raw: string | null | undefined): Answers {
 export function TestRunner({ userId, items }: { userId: string; items: TestItem[] }) {
   const { locale, t, rtl, href } = useI18n();
   const text = t.ui.test;
-  const draftKey = `persona:draft:${TEST_VERSION}:${userId}`;
-  const raw = useLocal(draftKey);
+  const storageKey = draftKey(userId);
+  const raw = useLocal(storageKey);
   const answers = useMemo(() => parseDraft(raw), [raw]);
   // Null until the player moves, which means "the first unanswered question".
   const [position, setPosition] = useState<number | null>(null);
@@ -60,7 +61,7 @@ export function TestRunner({ userId, items }: { userId: string; items: TestItem[
     playSound("select");
     // Pin the position first: saving the answer changes which question is "first unanswered".
     setPosition(index + 1);
-    writeLocal(draftKey, JSON.stringify({ ...answers, [question.id]: choice }));
+    writeLocal(storageKey, JSON.stringify({ ...answers, [question.id]: choice }));
   }
 
   function goBack() {
@@ -101,7 +102,7 @@ export function TestRunner({ userId, items }: { userId: string; items: TestItem[
       if (!response.ok) throw new Error(body.error);
 
       setStatus("cleared");
-      writeLocal(draftKey, null);
+      writeLocal(storageKey, null);
       playSound("clear");
       setTimeout(() => hardNavigate(href(`/results/${body.id}`)), 1400);
     } catch {

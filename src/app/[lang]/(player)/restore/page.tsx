@@ -24,5 +24,5 @@ async function Restore() {
   const user = await getCurrentUser();
   if (!user) redirect(href("/sign-in"));
   if (!user.deletedAt) redirect(href("/dashboard"));
-  return <RestoreAccount deletedAt={user.deletedAt} />;
+  return <RestoreAccount userId={user.id} deletedAt={user.deletedAt} />;
 }

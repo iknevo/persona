@@ -48,6 +48,7 @@ async function Account() {
   const latest = user.deletedAt ? null : await getLatestAttempt(user.id);
   return (
     <UserMenu
+      userId={user.id}
       name={user.name}
       email={user.email}
       deleted={user.deletedAt !== null}

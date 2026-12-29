@@ -54,6 +54,10 @@ export async function getLatestAttempt(userId: string): Promise<Attempt | null> 
   return doc && toAttempt(doc);
 }
 
+export async function deleteAttempts(userId: string) {
+  await attempts.deleteMany({ userId });
+}
+
 /** One attempt, or null if it does not exist or belongs to someone else. */
 export async function getAttempt(userId: string, id: string): Promise<Attempt | null> {
   if (!ObjectId.isValid(id)) return null;

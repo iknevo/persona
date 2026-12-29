@@ -5,6 +5,8 @@ import { Github } from "pixelarticons/react";
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/client";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { fill, formatNumber } from "@/i18n/format";
+import { RESTORE_DAYS } from "@/lib/account";
 import { authClient } from "@/lib/auth-client";
 import { hardNavigate } from "@/lib/navigation";
 import { PixelWindow } from "./pixel/window";
@@ -37,14 +39,14 @@ export function AuthForm({
   mode,
   returnTo,
   providerFailed,
-  justDeleted,
+  notice,
 }: {
   mode: "sign-in" | "sign-up";
   returnTo: string;
   providerFailed: boolean;
-  justDeleted: boolean;
+  notice?: "deleted" | "erased";
 }) {
-  const { t, href } = useI18n();
+  const { locale, t, href } = useI18n();
   const { auth } = t.ui;
   const isSignUp = mode === "sign-up";
   const query = `?next=${encodeURIComponent(returnTo)}`;
@@ -90,9 +92,11 @@ export function AuthForm({
       <h1 className="pixel-heading text-center text-5xl">
         {isSignUp ? auth.signUpHeading : auth.signInHeading}
       </h1>
-      {justDeleted && (
+      {notice && (
         <p role="status" className="text-center text-pretty">
-          {auth.deletedNotice}
+          {notice === "erased"
+            ? auth.erasedNotice
+            : fill(auth.deletedNotice, { days: formatNumber(locale, RESTORE_DAYS) })}
         </p>
       )}
       <PixelWindow title={isSignUp ? auth.signUpWindow : auth.signInWindow} className="space-y-5">
