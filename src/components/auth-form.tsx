@@ -1,0 +1,146 @@
+"use client";
+
+import Link from "next/link";
+import { Github } from "pixelarticons/react";
+import { useState, type FormEvent } from "react";
+import { authClient } from "@/lib/auth-client";
+import { hardNavigate } from "@/lib/navigation";
+import { PixelWindow } from "./pixel/window";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+
+const GENERIC_ERROR = "That didn't work. Check your connection and try again.";
+
+export function AuthForm({
+  mode,
+  returnTo,
+  providerFailed,
+}: {
+  mode: "sign-in" | "sign-up";
+  returnTo: string;
+  providerFailed: boolean;
+}) {
+  const isSignUp = mode === "sign-up";
+  const query = `?next=${encodeURIComponent(returnTo)}`;
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(
+    providerFailed ? "We couldn't sign you in with that account. Try again or use another method." : "",
+  );
+
+  /** Runs one sign-in request, and shows its error if it fails. */
+  async function attempt(request: () => Promise<{ error: { message?: string } | null }>) {
+    setPending(true);
+    setError("");
+    const result = await request().catch(() => ({ error: { message: GENERIC_ERROR } }));
+    if (result.error) {
+      setError(result.error.message || GENERIC_ERROR);
+      setPending(false);
+    }
+    return !result.error;
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email"));
+    const password = String(form.get("password"));
+    const ok = await attempt(() =>
+      isSignUp
+        ? authClient.signUp.email({ name: String(form.get("name")).trim(), email, password })
+        : authClient.signIn.email({ email, password }),
+    );
+    if (ok) hardNavigate(returnTo);
+  }
+
+  const withProvider = (provider: "google" | "github") =>
+    attempt(() =>
+      authClient.signIn.social({
+        provider,
+        callbackURL: returnTo,
+        errorCallbackURL: `/${mode}${query}`,
+      }),
+    );
+
+  return (
+    <div className="m-auto w-full max-w-sm space-y-6">
+      <h1 className="pixel-heading text-center text-5xl">
+        {isSignUp ? "New player" : "Welcome back"}
+      </h1>
+      <PixelWindow title={isSignUp ? "create.account" : "sign.in"} className="space-y-5">
+        <div className="grid gap-3">
+          <Button variant="outline" disabled={pending} onClick={() => withProvider("google")}>
+            <GoogleIcon /> Continue with Google
+          </Button>
+          <Button variant="outline" disabled={pending} onClick={() => withProvider("github")}>
+            <Github aria-hidden /> Continue with GitHub
+          </Button>
+        </div>
+        <p className="pixel-label flex items-center gap-3 text-muted-foreground before:h-0.5 before:flex-1 before:bg-border after:h-0.5 after:flex-1 after:bg-border">
+          or
+        </p>
+        <form onSubmit={submit} className="grid gap-4">
+          {isSignUp && (
+            <Field id="name" label="Name" autoComplete="name" maxLength={80} pattern=".*\S.*" />
+          )}
+          <Field id="email" label="Email" type="email" autoComplete="email" />
+          <Field
+            id="password"
+            label={isSignUp ? "Password (8 characters or more)" : "Password"}
+            type="password"
+            autoComplete={isSignUp ? "new-password" : "current-password"}
+            minLength={isSignUp ? 8 : undefined}
+            maxLength={128}
+          />
+          <p role="alert" className="text-sm text-destructive empty:hidden">
+            {error}
+          </p>
+          <Button type="submit" size="lg" disabled={pending}>
+            {pending ? "One moment..." : isSignUp ? "Create account" : "Sign in"}
+          </Button>
+        </form>
+      </PixelWindow>
+      <p className="text-center text-sm text-muted-foreground">
+        {isSignUp ? "Already have an account?" : "New here?"}{" "}
+        <Link
+          href={`${isSignUp ? "/sign-in" : "/sign-up"}${query}`}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          {isSignUp ? "Sign in" : "Create an account"}
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function Field({ id, label, ...props }: { id: string; label: string } & React.ComponentProps<"input">) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} name={id} required {...props} />
+    </div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.96 10.96 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+      />
+    </svg>
+  );
+}
