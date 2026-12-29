@@ -7,8 +7,7 @@ export function hardNavigate(path: string) {
 }
 
 /** Only allows paths on this site, so a crafted link cannot send people elsewhere after sign-in. */
-export function safeReturnPath(next: unknown): string {
-  const fallback = "/dashboard";
+export function safeReturnPath(next: unknown, fallback: string): string {
   if (typeof next !== "string" || !next.startsWith("/")) return fallback;
   const base = "http://internal";
   const url = URL.parse(next, base);

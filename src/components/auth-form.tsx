@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Github } from "pixelarticons/react";
 import { useState, type FormEvent } from "react";
+import { useI18n } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries/en";
 import { authClient } from "@/lib/auth-client";
 import { hardNavigate } from "@/lib/navigation";
 import { PixelWindow } from "./pixel/window";
@@ -10,7 +12,26 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 
-const GENERIC_ERROR = "That didn't work. Check your connection and try again.";
+type AuthError = { code?: string; status?: number };
+
+function errorMessage(error: AuthError, auth: Dictionary["ui"]["auth"]): string {
+  if (error.status === 429) return auth.errorRate;
+  switch (error.code) {
+    case "INVALID_EMAIL_OR_PASSWORD":
+      return auth.errorCredentials;
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+      return auth.errorExists;
+    case "INVALID_EMAIL":
+      return auth.errorEmail;
+    case "PASSWORD_TOO_SHORT":
+      return auth.errorShort;
+    case "PASSWORD_TOO_LONG":
+      return auth.errorLong;
+    default:
+      return auth.errorGeneric;
+  }
+}
 
 export function AuthForm({
   mode,
@@ -21,20 +42,20 @@ export function AuthForm({
   returnTo: string;
   providerFailed: boolean;
 }) {
+  const { t, href } = useI18n();
+  const { auth } = t.ui;
   const isSignUp = mode === "sign-up";
   const query = `?next=${encodeURIComponent(returnTo)}`;
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(
-    providerFailed ? "We couldn't sign you in with that account. Try again or use another method." : "",
-  );
+  const [error, setError] = useState(providerFailed ? auth.errorProvider : "");
 
   /** Runs one sign-in request, and shows its error if it fails. */
-  async function attempt(request: () => Promise<{ error: { message?: string } | null }>) {
+  async function attempt(request: () => Promise<{ error: AuthError | null }>) {
     setPending(true);
     setError("");
-    const result = await request().catch(() => ({ error: { message: GENERIC_ERROR } }));
+    const result = await request().catch(() => ({ error: {} }));
     if (result.error) {
-      setError(result.error.message || GENERIC_ERROR);
+      setError(errorMessage(result.error, auth));
       setPending(false);
     }
     return !result.error;
@@ -58,36 +79,37 @@ export function AuthForm({
       authClient.signIn.social({
         provider,
         callbackURL: returnTo,
-        errorCallbackURL: `/${mode}${query}`,
+        errorCallbackURL: `${href(`/${mode}`)}${query}`,
       }),
     );
 
   return (
     <div className="m-auto w-full max-w-sm space-y-6">
       <h1 className="pixel-heading text-center text-5xl">
-        {isSignUp ? "New player" : "Welcome back"}
+        {isSignUp ? auth.signUpHeading : auth.signInHeading}
       </h1>
-      <PixelWindow title={isSignUp ? "create.account" : "sign.in"} className="space-y-5">
+      <PixelWindow title={isSignUp ? auth.signUpWindow : auth.signInWindow} className="space-y-5">
         <div className="grid gap-3">
           <Button variant="outline" disabled={pending} onClick={() => withProvider("google")}>
-            <GoogleIcon /> Continue with Google
+            <GoogleIcon /> {auth.google}
           </Button>
           <Button variant="outline" disabled={pending} onClick={() => withProvider("github")}>
-            <Github aria-hidden /> Continue with GitHub
+            <Github aria-hidden /> {auth.github}
           </Button>
         </div>
         <p className="pixel-label flex items-center gap-3 text-muted-foreground before:h-0.5 before:flex-1 before:bg-border after:h-0.5 after:flex-1 after:bg-border">
-          or
+          {auth.or}
         </p>
         <form onSubmit={submit} className="grid gap-4">
           {isSignUp && (
-            <Field id="name" label="Name" autoComplete="name" maxLength={80} pattern=".*\S.*" />
+            <Field id="name" label={auth.name} autoComplete="name" maxLength={80} pattern=".*\S.*" />
           )}
-          <Field id="email" label="Email" type="email" autoComplete="email" />
+          <Field id="email" label={auth.email} type="email" dir="ltr" autoComplete="email" />
           <Field
             id="password"
-            label={isSignUp ? "Password (8 characters or more)" : "Password"}
+            label={isSignUp ? auth.newPassword : auth.password}
             type="password"
+            dir="ltr"
             autoComplete={isSignUp ? "new-password" : "current-password"}
             minLength={isSignUp ? 8 : undefined}
             maxLength={128}
@@ -96,17 +118,17 @@ export function AuthForm({
             {error}
           </p>
           <Button type="submit" size="lg" disabled={pending}>
-            {pending ? "One moment..." : isSignUp ? "Create account" : "Sign in"}
+            {pending ? auth.pending : isSignUp ? auth.signUpButton : auth.signInButton}
           </Button>
         </form>
       </PixelWindow>
       <p className="text-center text-sm text-muted-foreground">
-        {isSignUp ? "Already have an account?" : "New here?"}{" "}
+        {isSignUp ? auth.toSignInQuestion : auth.toSignUpQuestion}{" "}
         <Link
-          href={`${isSignUp ? "/sign-in" : "/sign-up"}${query}`}
+          href={`${href(isSignUp ? "/sign-in" : "/sign-up")}${query}`}
           className="font-medium text-foreground underline underline-offset-4"
         >
-          {isSignUp ? "Sign in" : "Create an account"}
+          {isSignUp ? auth.toSignIn : auth.toSignUp}
         </Link>
       </p>
     </div>
@@ -117,7 +139,7 @@ function Field({ id, label, ...props }: { id: string; label: string } & React.Co
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} required {...props} />
+      <Input id={id} name={id} required className="rtl:text-right" {...props} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { characters } from "./characters";
 /** Answers every question toward the given poles. */
 function answerFor(poles: string): Answers {
   return Object.fromEntries(
-    questions.map((q) => [q.id, poles.includes(q.a.pole) ? "a" : "b"]),
+    questions.map((q) => [q.id, poles.includes(q.a) ? "a" : "b"]),
   );
 }
 
@@ -21,9 +21,9 @@ describe("questions", () => {
   });
 
   it.each(PAIRS)("has 13 questions for %s/%s, each offering both sides", (left, right) => {
-    const inPair = questions.filter((q) => ([left, right] as Pole[]).includes(q.a.pole));
+    const inPair = questions.filter((q) => ([left, right] as Pole[]).includes(q.a));
     expect(inPair).toHaveLength(13);
-    for (const q of inPair) expect([q.a.pole, q.b.pole].sort()).toEqual([left, right].sort());
+    for (const q of inPair) expect([q.a, q.b].sort()).toEqual([left, right].sort());
   });
 });
 
@@ -36,8 +36,8 @@ describe("score", () => {
 
   it.each(PAIRS)("decides %s/%s by a single point", (left, right) => {
     const answers = answerFor("ESTJ");
-    const inPair = questions.filter((q) => q.a.pole === left || q.b.pole === left);
-    const pick = (q: (typeof inPair)[number], pole: Pole) => (q.a.pole === pole ? "a" : "b");
+    const inPair = questions.filter((q) => q.a === left || q.b === left);
+    const pick = (q: (typeof inPair)[number], pole: Pole) => (q.a === pole ? "a" : "b");
     inPair.forEach((q, i) => (answers[q.id] = pick(q, i < 7 ? left : right)));
     expect(score(answers).type).toContain(left);
     answers[inPair[0].id] = pick(inPair[0], right);

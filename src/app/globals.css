@@ -25,10 +25,10 @@
   --color-ring: var(--ring);
   --color-pixel-shadow: var(--pixel-shadow);
   --color-title-bar: var(--title-bar);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--text-face);
   --font-mono: var(--font-geist-mono);
-  --font-pixel: var(--font-jersey);
-  --font-heading: var(--font-jersey);
+  --font-pixel: var(--pixel-face);
+  --font-heading: var(--pixel-face);
 }
 
 /* Sweetie 16 palette */
@@ -48,6 +48,8 @@
   --sw-15: #333c57;
 
   --radius: 0;
+  --text-face: var(--font-geist-sans);
+  --pixel-face: var(--font-jersey);
   --background: var(--sw-12);
   --foreground: var(--sw-0);
   --card: #ffffff;
@@ -68,6 +70,12 @@
   --ring: var(--sw-9);
   --pixel-shadow: var(--sw-0);
   --title-bar: var(--sw-13);
+}
+
+/* Arabic letters join, so they need their own fonts, no letter spacing and more line height. */
+:root[dir="rtl"] {
+  --text-face: var(--font-plex-arabic);
+  --pixel-face: var(--font-handjet);
 }
 
 .dark {
@@ -107,12 +115,21 @@
   font-family: var(--font-heading);
   letter-spacing: 0.02em;
   line-height: 1.05;
+  [dir="rtl"] & {
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
 }
 
 @utility pixel-label {
   font-family: var(--font-pixel);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  [dir="rtl"] & {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
 }
 
 @utility pixel-shadow {

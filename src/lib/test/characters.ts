@@ -1,6 +1,4 @@
 export type Character = {
-  name: string;
-  blurb: string;
   /** Colors for the letters used in the sprite; K (outline) and W (white) are shared. */
   colors: { S: string; H: string; C: string; D: string; A: string; R: string };
   /** 16 rows of 16 pixels drawn over `baseSprite`; "." shows the base through. */
@@ -27,11 +25,9 @@ export const baseSprite = [
   "....KKK..KKK....",
 ];
 
+/** The artwork. Names and descriptions are in src/i18n/dictionaries. */
 export const characters: Record<string, Character> = {
   INTJ: {
-    name: "The Wizard",
-    blurb:
-      "You think several moves ahead and prefer a plan with a reason behind every step. Quiet on the surface, busy underneath.",
     colors: { S: "#f7cfa8", H: "#94b0c2", C: "#5d275d", D: "#29366f", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       ".......KK.......",
@@ -53,9 +49,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   INTP: {
-    name: "The Inventor",
-    blurb:
-      "You take ideas apart to see how they run, then rebuild them slightly differently. A good question can keep you busy for days.",
     colors: { S: "#d99e6f", H: "#ef7d57", C: "#257179", D: "#29366f", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "................",
@@ -77,9 +70,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ENTJ: {
-    name: "The Captain",
-    blurb:
-      "You see where the ship should go and start assigning jobs. People follow because you make hard calls and stand by them.",
     colors: { S: "#a86b42", H: "#1a1c2c", C: "#29366f", D: "#333c57", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "................",
@@ -101,9 +91,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ENTP: {
-    name: "The Jester",
-    blurb:
-      "You poke at rules to see which ones hold. Debate is a sport, new ideas are the prize, and boredom is the only real enemy.",
     colors: { S: "#f7cfa8", H: "#5d275d", C: "#3b5dc9", D: "#5d275d", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "..AA........AA..",
@@ -125,9 +112,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   INFJ: {
-    name: "The Oracle",
-    blurb:
-      "You read between the lines and notice what people leave unsaid. You share your vision sparingly, and it tends to stick.",
     colors: { S: "#d99e6f", H: "#1a1c2c", C: "#257179", D: "#29366f", A: "#73eff7", R: "#b13e53" },
     overlay: [
       "................",
@@ -149,9 +133,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   INFP: {
-    name: "The Bard",
-    blurb:
-      "You carry a whole world around inside and let parts of it out in stories. What you do has to mean something to you.",
     colors: { S: "#f7cfa8", H: "#ef7d57", C: "#38b764", D: "#257179", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "...........AA...",
@@ -173,9 +154,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ENFJ: {
-    name: "The Paladin",
-    blurb:
-      "You bring out the best in a group and feel it when someone is left behind. Your energy goes where people need it.",
     colors: { S: "#a86b42", H: "#1a1c2c", C: "#94b0c2", D: "#566c86", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "......RRRR......",
@@ -197,9 +175,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ENFP: {
-    name: "The Spark",
-    blurb:
-      "You light up around new people and new possibilities, usually several at once. Enthusiasm is your way of thinking out loud.",
     colors: { S: "#f7cfa8", H: "#ef7d57", C: "#41a6f6", D: "#3b5dc9", A: "#ffcd75", R: "#ef7d57" },
     overlay: [
       "......A.........",
@@ -221,9 +196,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ISTJ: {
-    name: "The Archivist",
-    blurb:
-      "You keep your word, your records and your calendar in order. When something has to be right, it ends up on your desk.",
     colors: { S: "#d99e6f", H: "#5d275d", C: "#566c86", D: "#333c57", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "................",
@@ -245,9 +217,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ISFJ: {
-    name: "The Healer",
-    blurb:
-      "You remember the small things that make people feel looked after. Steady and observant, you would rather help than be thanked.",
     colors: { S: "#6f4530", H: "#1a1c2c", C: "#73eff7", D: "#257179", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "................",
@@ -269,9 +238,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ESTJ: {
-    name: "The Marshal",
-    blurb:
-      "You like clear rules, clear roles and work that gets finished. When things are drifting, you are the one who steps up.",
     colors: { S: "#f7cfa8", H: "#ef7d57", C: "#a86b42", D: "#5d275d", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "................",
@@ -293,9 +259,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ESFJ: {
-    name: "The Innkeeper",
-    blurb:
-      "You know who needs a seat, a snack or a kind word. Bringing people together, and keeping them that way, is your craft.",
     colors: { S: "#d99e6f", H: "#5d275d", C: "#ef7d57", D: "#b13e53", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       ".....KKKKKK.....",
@@ -317,9 +280,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ISTP: {
-    name: "The Smith",
-    blurb:
-      "You understand things by getting your hands on them. Calm when something breaks, because now there is something to fix.",
     colors: { S: "#a86b42", H: "#1a1c2c", C: "#566c86", D: "#333c57", A: "#ffcd75", R: "#b13e53" },
     overlay: [
       "................",
@@ -341,9 +301,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ISFP: {
-    name: "The Painter",
-    blurb:
-      "You notice color, texture and mood before most people notice the room. You show what you value rather than announce it.",
     colors: { S: "#f7cfa8", H: "#5d275d", C: "#f4f4f4", D: "#3b5dc9", A: "#41a6f6", R: "#b13e53" },
     overlay: [
       "................",
@@ -365,9 +322,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ESTP: {
-    name: "The Racer",
-    blurb:
-      "You act while others are still discussing. You read a situation quickly, take the gap, and work out the details at speed.",
     colors: { S: "#d99e6f", H: "#1a1c2c", C: "#b13e53", D: "#1a1c2c", A: "#73eff7", R: "#ffcd75" },
     overlay: [
       "................",
@@ -389,9 +343,6 @@ export const characters: Record<string, Character> = {
     ],
   },
   ESFP: {
-    name: "The Rocker",
-    blurb:
-      "You turn an ordinary evening into something people talk about. Fully in the moment, and generous with the spotlight.",
     colors: { S: "#6f4530", H: "#b13e53", C: "#1a1c2c", D: "#5d275d", A: "#ffcd75", R: "#ef7d57" },
     overlay: [
       "......RRRR......",

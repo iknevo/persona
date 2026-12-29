@@ -1,10 +1,11 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
+import { useI18n } from "@/i18n/client";
+import { fill, formatDate, formatPercent, poleName } from "@/i18n/format";
 import { PAIRS, type Pole } from "@/lib/test/questions";
 import { share, type Totals } from "@/lib/test/scoring";
-import { traits } from "@/lib/test/traits";
-import { formatDate, useTimeZone } from "./local-date";
+import { useTimeZone } from "./local-date";
 import { ChartContainer, ChartTooltip } from "./ui/chart";
 
 export type HistoryPoint = { time: number; type: string; totals: Totals };
@@ -21,6 +22,7 @@ export function HistoryCharts({ points }: { points: HistoryPoint[] }) {
 }
 
 function PairChart({ pair, points }: { pair: readonly [Pole, Pole]; points: HistoryPoint[] }) {
+  const { locale, t, rtl } = useI18n();
   const timeZone = useTimeZone();
   const [top, bottom] = pair;
   const data = points.map(({ time, totals }) => ({ time, value: share(totals, top) }));
@@ -31,18 +33,32 @@ function PairChart({ pair, points }: { pair: readonly [Pole, Pole]; points: Hist
     <figure className="space-y-3">
       <figcaption>
         <h3 className="pixel-heading text-2xl">
-          {traits[top].name} / {traits[bottom].name}
+          {poleName(t, top)} / {poleName(t, bottom)}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {traits[top].name} {first.value}% at first, {last.value}% now
+          {fill(t.ui.dashboard.change, {
+            name: t.traits[top].name,
+            first: formatPercent(locale, first.value),
+            last: formatPercent(locale, last.value),
+          })}
         </p>
       </figcaption>
-      <ChartContainer config={{ value: { color: "var(--primary)" } }} className="aspect-auto h-44 w-full">
-        <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      {/* In Arabic, time runs right to left. The chart is mirrored through its axes instead of
+          CSS, because SVG text anchors also flip when the direction does. */}
+      <ChartContainer
+        dir="ltr"
+        config={{ value: { color: "var(--primary)" } }}
+        className="aspect-auto h-44 w-full"
+      >
+        <LineChart
+          data={data}
+          margin={{ top: 8, right: rtl ? 0 : 12, bottom: 0, left: rtl ? 12 : 0 }}
+        >
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="time"
             type="number"
+            reversed={rtl}
             domain={["dataMin", "dataMax"]}
             ticks={[first.time, last.time]}
             interval={0}
@@ -52,21 +68,22 @@ function PairChart({ pair, points }: { pair: readonly [Pole, Pole]; points: Hist
               <text
                 x={x}
                 y={Number(y) + 12}
-                textAnchor={index === 0 ? "start" : "end"}
+                textAnchor={(index === 0) !== rtl ? "start" : "end"}
                 fill="var(--muted-foreground)"
               >
-                {formatDate(payload.value, timeZone)}
+                {formatDate(locale, payload.value, timeZone)}
               </text>
             )}
           />
           <YAxis
+            orientation={rtl ? "right" : "left"}
             domain={[0, 100]}
             ticks={[0, 50, 100]}
             width={36}
             tick={{ fill: "var(--muted-foreground)" }}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(value) => (value === 100 ? top : value === 0 ? bottom : "50%")}
+            tickFormatter={(value) => (value === 100 ? top : value === 0 ? bottom : formatPercent(locale, 50))}
           />
           {/* Crossing this line is what flips the letter. */}
           <ReferenceLine y={50} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
@@ -76,13 +93,15 @@ function PairChart({ pair, points }: { pair: readonly [Pole, Pole]; points: Hist
               const point = active && payload?.[0]?.payload;
               if (!point) return null;
               return (
-                <div className="border-2 border-pixel-shadow bg-popover px-3 py-2 text-sm text-popover-foreground">
-                  <p className="text-muted-foreground">{formatDate(point.time, timeZone)}</p>
+                <div
+                  dir={rtl ? "rtl" : "ltr"}
+                  className="border-2 border-pixel-shadow bg-popover px-3 py-2 text-sm text-popover-foreground">
+                  <p className="text-muted-foreground">{formatDate(locale, point.time, timeZone)}</p>
                   <p className="font-medium">
-                    {traits[top].name} {point.value}%
+                    {t.traits[top].name} {formatPercent(locale, point.value)}
                   </p>
                   <p className="font-medium">
-                    {traits[bottom].name} {100 - point.value}%
+                    {t.traits[bottom].name} {formatPercent(locale, 100 - point.value)}
                   </p>
                 </div>
               );

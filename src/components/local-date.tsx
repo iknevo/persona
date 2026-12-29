@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useI18n } from "@/i18n/client";
+import { formatDate } from "@/i18n/format";
 
 const noSubscription = () => () => {};
 
@@ -13,10 +15,7 @@ export function useTimeZone(): string {
   );
 }
 
-export function formatDate(date: Date | number, timeZone: string): string {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone }).format(date);
-}
-
 export function LocalDate({ date }: { date: Date }) {
-  return <time dateTime={date.toISOString()}>{formatDate(date, useTimeZone())}</time>;
+  const { locale } = useI18n();
+  return <time dateTime={date.toISOString()}>{formatDate(locale, date, useTimeZone())}</time>;
 }

@@ -7,17 +7,20 @@ import { LocalDate } from "@/components/local-date";
 import { Sprite } from "@/components/pixel/sprite";
 import { PixelWindow } from "@/components/pixel/window";
 import { buttonVariants } from "@/components/ui/button";
-import { characters } from "@/lib/test/characters";
+import { formatPercent, poleName } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
 import { PAIRS, type Pole } from "@/lib/test/questions";
 import { share, type Totals } from "@/lib/test/scoring";
-import { traits } from "@/lib/test/traits";
 import { cn } from "@/lib/utils";
 import { getAttempt } from "@/server/attempts";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Your result" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t.ui.result.title };
+}
 
-export default function ResultPage({ params }: PageProps<"/results/[id]">) {
+export default function ResultPage({ params }: PageProps<"/[lang]/results/[id]">) {
   return (
     <Suspense fallback={<Loading />}>
       <Result params={params} />
@@ -25,16 +28,17 @@ export default function ResultPage({ params }: PageProps<"/results/[id]">) {
   );
 }
 
-async function Result({ params }: Pick<PageProps<"/results/[id]">, "params">) {
+async function Result({ params }: Pick<PageProps<"/[lang]/results/[id]">, "params">) {
   const { id } = await params;
   const user = await requireUser(`/results/${id}`);
   const attempt = await getAttempt(user.id, id);
   if (!attempt) notFound();
-  const character = characters[attempt.type];
+  const { t, href } = await getI18n();
+  const character = t.characters[attempt.type];
 
   return (
     <div className="space-y-10">
-      <header className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+      <header className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-start">
         <Sprite type={attempt.type} className="size-40 shrink-0 animate-hop sm:size-48" />
         <div className="space-y-3">
           <p className="pixel-label text-lg text-muted-foreground">
@@ -47,26 +51,27 @@ async function Result({ params }: Pick<PageProps<"/results/[id]">, "params">) {
         </div>
       </header>
 
-      <PixelWindow title="stats.txt" className="space-y-8">
+      <PixelWindow title={t.ui.result.window} className="space-y-8">
         {PAIRS.map((pair) => (
           <PairResult key={pair[0]} pair={pair} totals={attempt.totals} />
         ))}
       </PixelWindow>
 
       <div className="flex flex-wrap justify-center gap-4">
-        <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
-          See my history
+        <Link href={href("/dashboard")} className={buttonVariants({ size: "lg" })}>
+          {t.ui.result.history}
         </Link>
-        <Link href="/test" className={buttonVariants({ size: "lg", variant: "outline" })}>
-          Take it again
+        <Link href={href("/test")} className={buttonVariants({ size: "lg", variant: "outline" })}>
+          {t.ui.result.again}
         </Link>
       </div>
     </div>
   );
 }
 
-/** One block per question in the pair, filled from the left for the first side. */
-function PairResult({ pair, totals }: { pair: readonly [Pole, Pole]; totals: Totals }) {
+/** One block per question in the pair, filled from the start for the first side. */
+async function PairResult({ pair, totals }: { pair: readonly [Pole, Pole]; totals: Totals }) {
+  const { locale, t } = await getI18n();
   const [left, right] = pair;
   const winner = totals[left] > totals[right] ? left : right;
   const count = totals[left] + totals[right];
@@ -79,7 +84,7 @@ function PairResult({ pair, totals }: { pair: readonly [Pole, Pole]; totals: Tot
             key={pole}
             className={cn("pixel-label text-xl", pole !== winner && "text-muted-foreground")}
           >
-            {traits[pole].name} {share(totals, pole)}%
+            {poleName(t, pole)} {formatPercent(locale, share(totals, pole))}
           </p>
         ))}
       </div>
@@ -92,7 +97,7 @@ function PairResult({ pair, totals }: { pair: readonly [Pole, Pole]; totals: Tot
         })}
       </div>
       <p className="text-base text-pretty">
-        <strong>{traits[winner].name}:</strong> {traits[winner].description}
+        <strong>{t.traits[winner].name}:</strong> {t.traits[winner].description}
       </p>
     </section>
   );

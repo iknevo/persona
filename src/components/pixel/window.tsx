@@ -19,7 +19,7 @@ export function PixelWindow({
           <i className="size-2.5 border border-black bg-(--sw-4)" />
           <i className="size-2.5 border border-black bg-(--sw-6)" />
         </span>
-        <h2 className="font-pixel text-lg leading-none tracking-wide">{title}</h2>
+        <h2 className="font-pixel text-lg leading-none tracking-wide rtl:text-xl rtl:leading-none rtl:font-bold rtl:tracking-normal">{title}</h2>
       </header>
       <div className={cn("p-4 sm:p-6", className)}>{children}</div>
     </section>
