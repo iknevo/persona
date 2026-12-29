@@ -1,0 +1,160 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-pixel-shadow: var(--pixel-shadow);
+  --color-title-bar: var(--title-bar);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-jersey);
+  --font-heading: var(--font-jersey);
+}
+
+/* Sweetie 16 palette */
+:root {
+  --sw-0: #1a1c2c;
+  --sw-2: #b13e53;
+  --sw-3: #ef7d57;
+  --sw-4: #ffcd75;
+  --sw-6: #38b764;
+  --sw-8: #29366f;
+  --sw-9: #3b5dc9;
+  --sw-10: #41a6f6;
+  --sw-11: #73eff7;
+  --sw-12: #f4f4f4;
+  --sw-13: #94b0c2;
+  --sw-14: #566c86;
+  --sw-15: #333c57;
+
+  --radius: 0;
+  --background: var(--sw-12);
+  --foreground: var(--sw-0);
+  --card: #ffffff;
+  --card-foreground: var(--sw-0);
+  --popover: #ffffff;
+  --popover-foreground: var(--sw-0);
+  --primary: var(--sw-9);
+  --primary-foreground: var(--sw-12);
+  --secondary: var(--sw-13);
+  --secondary-foreground: var(--sw-0);
+  --muted: color-mix(in srgb, var(--sw-13) 30%, var(--sw-12));
+  --muted-foreground: color-mix(in srgb, var(--sw-14) 80%, var(--sw-0));
+  --accent: var(--sw-4);
+  --accent-foreground: var(--sw-0);
+  --destructive: var(--sw-2);
+  --border: var(--sw-0);
+  --input: var(--sw-0);
+  --ring: var(--sw-9);
+  --pixel-shadow: var(--sw-0);
+  --title-bar: var(--sw-13);
+}
+
+.dark {
+  --background: var(--sw-0);
+  --foreground: var(--sw-12);
+  --card: var(--sw-15);
+  --card-foreground: var(--sw-12);
+  --popover: var(--sw-15);
+  --popover-foreground: var(--sw-12);
+  --primary: var(--sw-10);
+  --primary-foreground: var(--sw-0);
+  --secondary: var(--sw-8);
+  --secondary-foreground: var(--sw-12);
+  --muted: var(--sw-8);
+  --muted-foreground: #a9c1d0;
+  --destructive: #f29a7c;
+  --border: var(--sw-14);
+  --input: var(--sw-14);
+  --ring: var(--sw-11);
+  --pixel-shadow: #000000;
+  --title-bar: var(--sw-8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@utility pixel-heading {
+  font-family: var(--font-heading);
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+@utility pixel-label {
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+@utility pixel-shadow {
+  box-shadow: 4px 4px 0 0 var(--pixel-shadow);
+}
+
+/* A hard shadow that the element drops onto when pressed. */
+@utility pixel-press {
+  box-shadow: 2px 2px 0 0 var(--pixel-shadow);
+  transition: 60ms step-end;
+  transition-property: translate, box-shadow, background-color, color, filter;
+  &:active {
+    translate: 2px 2px;
+    box-shadow: none;
+  }
+}
+
+@utility animate-pop {
+  animation: pop 200ms steps(3, end);
+}
+
+@utility animate-hop {
+  animation: hop 900ms steps(2, end) infinite;
+}
+
+@keyframes pop {
+  from {
+    translate: 0 8px;
+  }
+}
+
+@keyframes hop {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
