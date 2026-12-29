@@ -49,6 +49,11 @@ export async function listAttempts(userId: string): Promise<Attempt[]> {
   return docs.map(toAttempt);
 }
 
+export async function getLatestAttempt(userId: string): Promise<Attempt | null> {
+  const doc = await attempts.findOne({ userId }, { sort: { createdAt: -1 } });
+  return doc && toAttempt(doc);
+}
+
 /** One attempt, or null if it does not exist or belongs to someone else. */
 export async function getAttempt(userId: string, id: string): Promise<Attempt | null> {
   if (!ObjectId.isValid(id)) return null;

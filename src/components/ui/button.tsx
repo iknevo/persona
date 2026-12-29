@@ -10,6 +10,8 @@ const buttonVariants = cva(
         default:
           "pixel-press border-pixel-shadow bg-primary text-primary-foreground hover:brightness-110",
         outline: "pixel-press border-border bg-background text-foreground hover:bg-muted",
+        destructive:
+          "pixel-press border-pixel-shadow bg-destructive text-background hover:brightness-110",
         ghost: "border-transparent text-foreground hover:bg-muted",
       },
       size: {

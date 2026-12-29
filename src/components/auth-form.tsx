@@ -37,10 +37,12 @@ export function AuthForm({
   mode,
   returnTo,
   providerFailed,
+  justDeleted,
 }: {
   mode: "sign-in" | "sign-up";
   returnTo: string;
   providerFailed: boolean;
+  justDeleted: boolean;
 }) {
   const { t, href } = useI18n();
   const { auth } = t.ui;
@@ -88,6 +90,11 @@ export function AuthForm({
       <h1 className="pixel-heading text-center text-5xl">
         {isSignUp ? auth.signUpHeading : auth.signInHeading}
       </h1>
+      {justDeleted && (
+        <p role="status" className="text-center text-pretty">
+          {auth.deletedNotice}
+        </p>
+      )}
       <PixelWindow title={isSignUp ? auth.signUpWindow : auth.signInWindow} className="space-y-5">
         <div className="grid gap-3">
           <Button variant="outline" disabled={pending} onClick={() => withProvider("google")}>

@@ -1,0 +1,46 @@
+"use client";
+
+import { useState } from "react";
+import { useI18n } from "@/i18n/client";
+import { fill, formatDate } from "@/i18n/format";
+import { postAction } from "@/lib/api-client";
+import { hardNavigate } from "@/lib/navigation";
+import { useTimeZone } from "./local-date";
+import { PixelWindow } from "./pixel/window";
+import { Button } from "./ui/button";
+
+export function RestoreAccount({ deletedAt }: { deletedAt: Date }) {
+  const { locale, t, href } = useI18n();
+  const timeZone = useTimeZone();
+  const text = t.ui.restore;
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function restore() {
+    setPending(true);
+    setFailed(false);
+    if (await postAction("/api/account/restore")) {
+      hardNavigate(href("/dashboard"));
+    } else {
+      setFailed(true);
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="m-auto w-full max-w-md space-y-6 text-center">
+      <h1 className="pixel-heading text-6xl">{text.heading}</h1>
+      <PixelWindow title={text.window} className="space-y-5">
+        <p className="text-lg text-pretty">
+          {fill(text.body, { date: formatDate(locale, deletedAt, timeZone) })}
+        </p>
+        <p role="alert" className="text-destructive empty:hidden">
+          {failed && text.error}
+        </p>
+        <Button size="lg" disabled={pending} onClick={restore}>
+          {pending ? text.pending : text.action}
+        </Button>
+      </PixelWindow>
+    </div>
+  );
+}

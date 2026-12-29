@@ -10,6 +10,13 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: mongodbAdapter(db, supportsTransactions ? { client } : undefined),
+  user: {
+    additionalFields: {
+      // Set when the account is soft-deleted; see account.ts. `input: false` keeps clients from
+      // changing it through Better Auth's own endpoints.
+      deletedAt: { type: "date", required: false, input: false },
+    },
+  },
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
   socialProviders: {
     google: {

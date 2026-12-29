@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { getI18n } from "@/i18n/server";
 import { site } from "@/lib/site";
+import { getLatestAttempt } from "@/server/attempts";
 import { getCurrentUser } from "@/server/session";
-import { SignOutButton, SoundToggle, ThemeToggle } from "./header-controls";
+import { SoundToggle, ThemeToggle } from "./header-controls";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./pixel/logo";
+import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
   const { t, href } = await getI18n();
@@ -21,19 +23,19 @@ export async function SiteHeader() {
           <span className="max-sm:sr-only">{site.name}</span>
         </Link>
         <div className="flex items-center gap-2">
-          <Suspense fallback={null}>
-            <AccountLinks />
-          </Suspense>
           <LanguageSwitcher />
           <SoundToggle />
           <ThemeToggle />
+          <Suspense fallback={null}>
+            <Account />
+          </Suspense>
         </div>
       </nav>
     </header>
   );
 }
 
-async function AccountLinks() {
+async function Account() {
   const { t, href } = await getI18n();
   const user = await getCurrentUser();
   if (!user) {
@@ -43,12 +45,13 @@ async function AccountLinks() {
       </Link>
     );
   }
+  const latest = user.deletedAt ? null : await getLatestAttempt(user.id);
   return (
-    <>
-      <Link href={href("/dashboard")} className={buttonVariants({ variant: "ghost" })}>
-        {t.ui.header.results}
-      </Link>
-      <SignOutButton />
-    </>
+    <UserMenu
+      name={user.name}
+      email={user.email}
+      deleted={user.deletedAt !== null}
+      latest={latest && { id: latest.id, type: latest.type }}
+    />
   );
 }

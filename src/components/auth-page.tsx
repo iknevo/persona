@@ -10,10 +10,17 @@ type Props = {
 };
 
 export async function AuthPage({ mode, searchParams }: Props) {
-  const { next, error } = await searchParams;
+  const { next, error, deleted } = await searchParams;
   const { href } = await getI18n();
   const returnTo = safeReturnPath(next, href("/dashboard"));
   if (await getCurrentUser()) redirect(returnTo);
 
-  return <AuthForm mode={mode} returnTo={returnTo} providerFailed={error !== undefined} />;
+  return (
+    <AuthForm
+      mode={mode}
+      returnTo={returnTo}
+      providerFailed={error !== undefined}
+      justDeleted={deleted !== undefined}
+    />
+  );
 }
