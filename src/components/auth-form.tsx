@@ -112,6 +112,7 @@ export function AuthForm({
     );
   }
 
+  const [beforePolicy, afterPolicy] = auth.policyNotice.split("{policy}");
   return (
     <div className="m-auto w-full max-w-sm space-y-6">
       <h1 className="pixel-heading text-center text-5xl">
@@ -157,6 +158,15 @@ export function AuthForm({
             {pending ? auth.pending : isSignUp ? auth.signUpButton : auth.signInButton}
           </Button>
         </form>
+        {isSignUp && (
+          <p className="text-center text-sm text-pretty text-muted-foreground">
+            {beforePolicy}
+            <Link href={href("/privacy")} className="underline underline-offset-4">
+              {t.ui.common.privacy}
+            </Link>
+            {afterPolicy}
+          </p>
+        )}
       </PixelWindow>
       <p className="text-center text-sm text-muted-foreground">
         {isSignUp ? auth.toSignInQuestion : auth.toSignUpQuestion}{" "}

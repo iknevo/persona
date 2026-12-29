@@ -7,6 +7,14 @@ type Email = { subject: string; body: string; action: string; note: string };
 
 type Content = {
   emails: Record<"verify" | "existing", Email>;
+  privacy: {
+    updated: string;
+    intro: string;
+    sections: { heading: string; body: string[] }[];
+    contactHeading: string;
+    contactEmail: string;
+    contactReply: string;
+  };
   traits: Record<Pole, { name: string; description: string }>;
   characters: Record<string, { name: string; blurb: string }>;
   questions: Record<string, QuestionText>;
@@ -26,6 +34,7 @@ const ui = {
     loading: "Loading...",
     skip: "Skip to content",
     pole: "{name}",
+    privacy: "Privacy policy",
   },
   header: {
     nav: "Main",
@@ -69,6 +78,7 @@ const ui = {
     errorLong: "Password too long",
     errorRate: "Too many requests. Please try again later.",
     erasedNotice: "Your account and everything in it are permanently erased.",
+    policyNotice: "By creating an account, you agree to our {policy}.",
     verifyHeading: "Check your email",
     verifyWindow: "new.mail",
     verifyBody: "We sent a link to {email}. Open it within an hour to confirm your address.",
@@ -165,6 +175,66 @@ export const en: Dictionary = {
       action: "Sign in",
       note: "If it wasn't you, ignore this email. Nothing has changed in your account.",
     },
+  },
+  privacy: {
+    updated: "Last updated {date}",
+    intro: "{site} is a personality test for fun. This page explains what we store about you, why, and how to have it erased.",
+    sections: [
+      {
+        heading: "What we store",
+        body: [
+          "Your account: your name, your email address and whether you confirmed it. If you use a password, we store it in a scrambled form that we can't read.",
+          "If you sign in with Google or GitHub: your account ID there, the address of your profile picture, and the access tokens they give us. We only use these to sign you in.",
+          "Your tests: every answer, your results and when you took each test.",
+          "Your sign-ins: your IP address, and the browser and device you used. We also keep IP addresses for about a day to block repeated attempts.",
+        ],
+      },
+      {
+        heading: "What stays on your device",
+        body: [
+          "One cookie keeps you signed in and another remembers your language. Your browser also remembers your theme, your sound setting and any test you haven't finished.",
+          "We don't use advertising or tracking cookies.",
+        ],
+      },
+      {
+        heading: "Why we use it",
+        body: [
+          "To sign you in, show your results and how they change, and protect accounts from abuse. We don't sell your data or use it for advertising.",
+          "Your result comes from counting your answers. It isn't a medical or psychological assessment, and we don't use it to make decisions about you.",
+        ],
+      },
+      {
+        heading: "Who can see it",
+        body: [
+          "Other players can't see your results. The people who run {site} can access the database when they need to, for example to fix a problem.",
+          "Other companies host the app and its database for us. Google delivers our emails, and Google or GitHub is involved if you sign in with them. They may store data in other countries.",
+        ],
+      },
+      {
+        heading: "How long we keep it",
+        body: [
+          "We keep your data until you delete your account. You then have {days} days to restore it. After that, your account, results and sign-in details are permanently erased. You can also choose to erase everything right away.",
+          "If you don't sign out, a sign-in record is erased about a week after your last visit.",
+          "Backups made by our database host may keep a copy for a short time longer.",
+        ],
+      },
+      {
+        heading: "Your choices",
+        body: [
+          "You can delete your account at any time from the menu under your avatar.",
+          "Depending on where you live, you may also have the right to get a copy of your data, correct it, object to how it's used, or complain to a data protection authority.",
+        ],
+      },
+      {
+        heading: "If you're under 18",
+        body: [
+          "Ask a parent or guardian before you create an account.",
+        ],
+      },
+    ],
+    contactHeading: "Contact us",
+    contactEmail: "To ask about your data, write to {email}.",
+    contactReply: "To ask about your data, reply to any email we've sent you.",
   },
   traits: {
     E: {

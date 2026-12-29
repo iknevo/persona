@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Handjet, IBM_Plex_Sans_Arabic, Jersey_10 } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { env } from "@/env";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             >
               {children}
             </main>
+            <SiteFooter />
           </I18nProvider>
         </ThemeProvider>
       </body>

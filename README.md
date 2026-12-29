@@ -35,6 +35,8 @@ The app checks `.env` when it starts and names anything missing.
   `src/server/cleanup.ts` then erases it. It runs when the server starts and every hour.
 - `eraseAccount` in `src/server/account.ts` removes everything a user has. If you store something
   new per user, erase it there too.
+- The privacy policy is in the dictionaries under `privacy`. When what is stored or who receives it
+  changes, update it, and the date in `src/app/[lang]/privacy/page.tsx`.
 
 ## Languages
 
