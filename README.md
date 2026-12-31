@@ -32,7 +32,8 @@ The app checks `.env` when it starts and names anything missing.
 - Signing up with an email address requires opening a link sent to it (`src/server/email.ts`, through
   Gmail). Google and GitHub accounts skip this.
 - A deleted account can be restored for 30 days (`RESTORE_DAYS` in `src/lib/account.ts`).
-  `src/server/cleanup.ts` then erases it. It runs when the server starts and every hour.
+  `src/server/cleanup.ts` then erases it. It runs after a page visit, at most once an hour per server
+  instance.
 - `eraseAccount` in `src/server/account.ts` removes everything a user has. If you store something
   new per user, erase it there too.
 - The privacy policy is in the dictionaries under `privacy`. When what is stored or who receives it

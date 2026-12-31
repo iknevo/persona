@@ -9,8 +9,16 @@ import * as z from "zod";
 import { eraseAccount, restoreAccount, softDeleteAccount } from "./account";
 import { saveAttempt } from "./attempts";
 import { auth } from "./auth";
+import { connectMongo } from "./db";
+import { getSession } from "./get-session";
 
 export const api = new Hono().basePath("/api");
+
+// Before every route, including Better Auth's. A failure is logged and answered with a 500 below.
+api.use(async (_, next) => {
+  await connectMongo();
+  await next();
+});
 
 api.all("/auth/*", (c) => auth.handler(c.req.raw));
 
@@ -21,7 +29,7 @@ api.post(
     if (!result.success) return c.json({ error: "Answer every question before submitting." }, 400);
   }),
   async (c) => {
-    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    const session = await getSession();
     if (!session || session.user.deletedAt) {
       return c.json({ error: "Sign in to save your result." }, 401);
     }
@@ -42,7 +50,7 @@ async function clearSessionCookie(c: Context) {
 }
 
 api.post("/account/delete", async (c) => {
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  const session = await getSession();
   if (!session) return c.json({ error: "Sign in first." }, 401);
 
   if (!session.user.deletedAt) await softDeleteAccount(session.user.id);
@@ -51,7 +59,7 @@ api.post("/account/delete", async (c) => {
 });
 
 api.post("/account/erase", async (c) => {
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  const session = await getSession();
   if (!session) return c.json({ error: "Sign in first." }, 401);
 
   await eraseAccount(session.user.id);
@@ -60,7 +68,7 @@ api.post("/account/erase", async (c) => {
 });
 
 api.post("/account/restore", async (c) => {
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  const session = await getSession();
   if (!session) return c.json({ error: "Sign in first." }, 401);
 
   if (session.user.deletedAt) await restoreAccount(session.user.id);
