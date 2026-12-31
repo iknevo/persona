@@ -1,15 +1,16 @@
 import "server-only";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getI18n } from "@/i18n/server";
-import { auth } from "./auth";
+import { scheduleCleanup } from "./cleanup";
+import { getSession } from "./get-session";
 
 export type CurrentUser = { id: string; name: string; email: string; deletedAt: Date | null };
 
 /** Whoever is signed in, including someone who deleted their account and may want it back. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
+  scheduleCleanup();
   if (!session) return null;
   const { id, name, email, deletedAt } = session.user;
   return { id, name, email, deletedAt: deletedAt ?? null };

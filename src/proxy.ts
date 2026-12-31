@@ -24,6 +24,9 @@ export function proxy(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
+// Skips static files, even missing ones: /favicon.ico would otherwise render the "not found" page,
+// whose header reads the session.
 export const config = {
-  matcher: "/((?!api/|_next/|_vercel/|icon\\.svg$).*)",
+  matcher:
+    "/((?!api/|_next/|_vercel/|.*\\.(?:ico|svg|png|jpg|jpeg|gif|webp|avif|txt|xml|json|webmanifest|css|js|map|woff|woff2)$).*)",
 };
